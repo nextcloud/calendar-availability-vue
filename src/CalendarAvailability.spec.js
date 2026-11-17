@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { getFirstDay } from '@nextcloud/l10n'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CalendarAvailability from './CalendarAvailability.vue'
-import { getFirstDay } from '@nextcloud/l10n'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...await importOriginal(),
@@ -81,7 +81,7 @@ function lastEmitted(wrapper) {
  * @param {string} id Day id, e.g. MO
  */
 function dayRow(wrapper, id) {
-	const index = wrapper.vm.internalSlots.findIndex(day => day.id === id)
+	const index = wrapper.vm.internalSlots.findIndex((day) => day.id === id)
 	return wrapper.findAll('.availability__day')[index]
 }
 
@@ -96,7 +96,7 @@ async function pickAction(wrapper, id, label) {
 	await dayRow(wrapper, id).find('.availability__actions button').trigger('click')
 	// The popover renders asynchronously
 	const entry = await vi.waitFor(() => {
-		const item = [...document.querySelectorAll('[role="menuitem"]')].find(item => item.textContent.trim() === label)
+		const item = [...document.querySelectorAll('[role="menuitem"]')].find((item) => item.textContent.trim() === label)
 		expect(item).toBeDefined()
 		return item
 	})
@@ -110,7 +110,7 @@ describe('CalendarAvailability', () => {
 	it('starts the week on the locale first day', () => {
 		getFirstDay.mockReturnValueOnce(0)
 		const wrapper = mountWith({})
-		expect(wrapper.vm.internalSlots.map(day => day.id))
+		expect(wrapper.vm.internalSlots.map((day) => day.id))
 			.toEqual(['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'])
 	})
 
@@ -153,7 +153,7 @@ describe('CalendarAvailability', () => {
 		const wrapper = mountWith({ WE: [{ start: at(8), end: at(12) }] })
 		await pickAction(wrapper, 'WE', 'Copy to all days')
 		expect(new Set(Object.values(lastEmitted(wrapper)).flat())).toEqual(new Set(['08:00-12:00']))
-		expect(Object.values(lastEmitted(wrapper)).every(slots => slots.length === 1)).toBe(true)
+		expect(Object.values(lastEmitted(wrapper)).every((slots) => slots.length === 1)).toBe(true)
 	})
 
 	it('does not link copied slots to the source day', async () => {

@@ -10,45 +10,52 @@
 				{{ l10nApplyPreset }}
 			</NcButton>
 		</NcNoteCard>
-		<NcNoteCard v-else-if="weeklyMinutes > 0"
+		<NcNoteCard
+			v-else-if="weeklyMinutes > 0"
 			class="availability__total"
 			type="info"
 			:text="l10nWeeklyTotal(Math.floor(weeklyMinutes / 60), weeklyMinutes % 60, workingDays)" />
 		<ul class="availability__days" :aria-label="l10nWeekDayListLabel">
-			<li v-for="day in internalSlots"
+			<li
+				v-for="day in internalSlots"
 				:key="`day-${day.id}`"
 				class="availability__day"
 				:class="{ 'availability__day--off': day.slots.length === 0 }">
-				<NcCheckboxRadioSwitch :model-value="day.slots.length > 0"
+				<NcCheckboxRadioSwitch
+					:modelValue="day.slots.length > 0"
 					type="switch"
 					class="availability__toggle"
 					:disabled="loading"
-					@update:model-value="toggleDay(day, $event)">
+					@update:modelValue="toggleDay(day, $event)">
 					{{ day.displayName }}
 				</NcCheckboxRadioSwitch>
 
 				<div class="availability__slots">
-					<div v-for="(slot, idx) in day.slots"
+					<div
+						v-for="(slot, idx) in day.slots"
 						:key="`slot-${day.id}-${idx}`"
 						class="availability__slot">
-						<NcDateTimePickerNative :id="`start-${day.id}-${idx}`"
+						<NcDateTimePickerNative
+							:id="`start-${day.id}-${idx}`"
 							v-model="slot.start"
 							type="time"
 							:label="l10nStartPickerLabel?.(day.displayName)"
-							:hide-label="true"
+							:hideLabel="true"
 							class="availability__time"
 							@change="onChangeSlots" />
 						<span class="availability__to">
 							{{ l10nTo }}
 						</span>
-						<NcDateTimePickerNative :id="`end-${day.id}-${idx}`"
+						<NcDateTimePickerNative
+							:id="`end-${day.id}-${idx}`"
 							v-model="slot.end"
 							type="time"
 							:label="l10nEndPickerLabel?.(day.displayName)"
-							:hide-label="true"
+							:hideLabel="true"
 							class="availability__time"
 							@change="onChangeSlots" />
-						<NcButton variant="tertiary"
+						<NcButton
+							variant="tertiary"
 							:aria-label="l10nDeleteSlot"
 							:title="l10nDeleteSlot"
 							@click="removeSlot(day, idx)">
@@ -62,24 +69,25 @@
 					</span>
 				</div>
 
-				<NcActions v-if="day.slots.length > 0"
+				<NcActions
+					v-if="day.slots.length > 0"
 					class="availability__actions"
 					:aria-label="l10nDayActions(day.displayName)"
 					:disabled="loading">
-					<NcActionButton close-after-click @click="addSlot(day)">
+					<NcActionButton closeAfterClick @click="addSlot(day)">
 						<template #icon>
 							<IconAdd :size="20" />
 						</template>
 						{{ l10nAddSlot }}
 					</NcActionButton>
 					<NcActionSeparator />
-					<NcActionButton close-after-click @click="copySlots(day, weekdayIds)">
+					<NcActionButton closeAfterClick @click="copySlots(day, weekdayIds)">
 						<template #icon>
 							<IconCopy :size="20" />
 						</template>
 						{{ l10nCopyToWeekdays }}
 					</NcActionButton>
-					<NcActionButton close-after-click @click="copySlots(day, allDayIds)">
+					<NcActionButton closeAfterClick @click="copySlots(day, allDayIds)">
 						<template #icon>
 							<IconCopy :size="20" />
 						</template>
@@ -92,6 +100,7 @@
 </template>
 
 <script>
+import { getFirstDay } from '@nextcloud/l10n'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionSeparator from '@nextcloud/vue/components/NcActionSeparator'
@@ -99,11 +108,9 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
-import IconAdd from 'vue-material-design-icons/Plus.vue'
 import IconCopy from 'vue-material-design-icons/ContentCopy.vue'
+import IconAdd from 'vue-material-design-icons/Plus.vue'
 import IconDelete from 'vue-material-design-icons/TrashCanOutline.vue'
-
-import { getFirstDay } from '@nextcloud/l10n'
 import { getWeeklyMinutes } from './utils/weeklyMinutes.js'
 
 export default {
@@ -120,79 +127,155 @@ export default {
 		IconCopy,
 		IconDelete,
 	},
+
 	props: {
+		/**
+		 * Availability slots per weekday (MO-SU), each a list of `{ start, end }` Unix timestamps
+		 */
 		slots: {
 			type: Object,
 			required: true,
 		},
+
+		/**
+		 * Disable the controls, e.g. while the availability is being saved
+		 */
 		loading: {
 			type: Boolean,
 			default: false,
 		},
+
+		/**
+		 * Translated separator between start and end time
+		 */
 		l10nTo: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated label of the delete slot button
+		 */
 		l10nDeleteSlot: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated text for a day without slots
+		 */
 		l10nEmptyDay: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated label of the add slot action
+		 */
 		l10nAddSlot: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated accessible label of the weekday list
+		 */
 		l10nWeekDayListLabel: {
 			type: String,
 			default: 'Weekdays',
 		},
+
+		/**
+		 * Translated name of Monday
+		 */
 		l10nMonday: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated name of Tuesday
+		 */
 		l10nTuesday: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated name of Wednesday
+		 */
 		l10nWednesday: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated name of Thursday
+		 */
 		l10nThursday: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated name of Friday
+		 */
 		l10nFriday: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated name of Saturday
+		 */
 		l10nSaturday: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Translated name of Sunday
+		 */
 		l10nSunday: {
 			type: String,
 			required: true,
 		},
+
+		/**
+		 * Returns the translated label of the start time picker for a day name
+		 */
 		l10nStartPickerLabel: {
 			type: Function,
 			default: (dayName) => `Pick a start time for ${dayName}`,
 		},
+
+		/**
+		 * Returns the translated label of the end time picker for a day name
+		 */
 		l10nEndPickerLabel: {
 			type: Function,
 			default: (dayName) => `Pick a end time for ${dayName}`,
 		},
+
+		/**
+		 * Returns the translated accessible label of the actions menu for a day name
+		 */
 		l10nDayActions: {
 			type: Function,
 			default: (dayName) => `Actions for ${dayName}`,
 		},
+
+		/**
+		 * Translated label of the action that copies a day's slots to all weekdays
+		 */
 		l10nCopyToWeekdays: {
 			type: String,
 			default: 'Copy to weekdays',
 		},
+
+		/**
+		 * Returns the translated summary of the available hours, minutes and days per week
+		 */
 		l10nWeeklyTotal: {
 			type: Function,
 			default: (hours, minutes, days) => {
@@ -201,19 +284,32 @@ export default {
 				return `You're available ${duration} over ${days === 1 ? '1 day' : `${days} days`}.`
 			},
 		},
+
+		/**
+		 * Translated hint shown when no day has slots
+		 */
 		l10nEmptyWeek: {
 			type: String,
 			default: 'You haven\'t set your working hours yet. Want to start from a usual week?',
 		},
+
+		/**
+		 * Translated label of the button that applies the default working hours
+		 */
 		l10nApplyPreset: {
 			type: String,
 			default: 'Monday to Friday, 08:00 to 12:00 and 13:00 to 17:00',
 		},
+
+		/**
+		 * Translated label of the action that copies a day's slots to all days
+		 */
 		l10nCopyToAllDays: {
 			type: String,
 			default: 'Copy to all days',
 		},
 	},
+
 	emits: ['update:slots'],
 	data() {
 		return {
@@ -222,29 +318,35 @@ export default {
 			allDayIds: ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'],
 		}
 	},
+
 	computed: {
 		isEmpty() {
-			return this.internalSlots.every(day => day.slots.length === 0)
+			return this.internalSlots.every((day) => day.slots.length === 0)
 		},
+
 		weeklyMinutes() {
 			return getWeeklyMinutes(this.internalSlots)
 		},
+
 		workingDays() {
-			return this.internalSlots.filter(day => getWeeklyMinutes([day]) > 0).length
+			return this.internalSlots.filter((day) => getWeeklyMinutes([day]) > 0).length
 		},
 	},
+
 	watch: {
 		slots() {
 			this.internalSlots = this.slotsToInternalData(this.slots)
 		},
 	},
+
 	methods: {
 		timeStampSlotsToDateObjectSlots(slots) {
-			return slots.map(slot => ({
+			return slots.map((slot) => ({
 				start: new Date(slot.start * 1000),
 				end: new Date(slot.end * 1000),
 			}))
 		},
+
 		slotsToInternalData() {
 			const moToSa = [
 				{
@@ -286,16 +388,18 @@ export default {
 
 			return getFirstDay() === 1 ? [...moToSa, sunday] : [sunday, ...moToSa]
 		},
+
 		internalDataToSlots() {
 			const converted = {}
 			this.internalSlots.forEach(({ id, slots }) => {
-				converted[id] = slots.map(slot => ({
+				converted[id] = slots.map((slot) => ({
 					start: Math.round(slot.start.getTime() / 1000),
 					end: Math.round(slot.end.getTime() / 1000),
 				}))
 			})
 			return converted
 		},
+
 		addSlot(day) {
 			const start = new Date()
 			start.setHours(9, 0, 0, 0)
@@ -309,6 +413,7 @@ export default {
 
 			this.onChangeSlots()
 		},
+
 		toggleDay(day, enabled) {
 			if (enabled) {
 				this.addSlot(day)
@@ -317,11 +422,12 @@ export default {
 				this.onChangeSlots()
 			}
 		},
+
 		copySlots(source, targetIds) {
 			this.internalSlots
-				.filter(day => day !== source && targetIds.includes(day.id))
-				.forEach(day => {
-					day.slots = source.slots.map(slot => ({
+				.filter((day) => day !== source && targetIds.includes(day.id))
+				.forEach((day) => {
+					day.slots = source.slots.map((slot) => ({
 						start: new Date(slot.start),
 						end: new Date(slot.end),
 					}))
@@ -329,6 +435,7 @@ export default {
 
 			this.onChangeSlots()
 		},
+
 		applyPreset() {
 			const at = (hours) => {
 				const date = new Date()
@@ -336,8 +443,8 @@ export default {
 				return date
 			}
 			this.internalSlots
-				.filter(day => this.weekdayIds.includes(day.id))
-				.forEach(day => {
+				.filter((day) => this.weekdayIds.includes(day.id))
+				.forEach((day) => {
 					day.slots = [
 						{ start: at(8), end: at(12) },
 						{ start: at(13), end: at(17) },
@@ -346,11 +453,13 @@ export default {
 
 			this.onChangeSlots()
 		},
+
 		removeSlot(day, idx) {
 			day.slots.splice(idx, 1)
 
 			this.onChangeSlots()
 		},
+
 		onChangeSlots() {
 			this.$emit('update:slots', this.internalDataToSlots())
 		},
