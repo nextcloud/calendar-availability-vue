@@ -3,82 +3,109 @@
   - SPDX-License-Identifier: MIT
 -->
 <template>
-	<ul class="week-day-container" :aria-label="l10nWeekDayListLabel">
-		<template v-for="day in internalSlots" :key="`day-label-${day.id}`">
-			<li class="day-container">
-				<div class="label-weekday">
-					<span :id="day.displayName + '-label'">{{ day.displayName }}</span>
-				</div>
-				<div :key="`day-slots-${day.id}`" class="availability-slots">
-					<div class="availability-slot-group">
-						<template v-for="(slot, idx) in day.slots" :key="`slot-${day.id}-${idx}`">
-							<div class="availability-slot">
-								<NcDateTimePickerNative :id="`start-${day.id}-${idx}`"
-									v-model="slot.start"
-									type="time"
-									:label="l10nStartPickerLabel?.(day.displayName)"
-									:hide-label="true"
-									class="start-date"
-									@change="onChangeSlots" />
-								<span class="to-text">
-									{{ l10nTo }}
-								</span>
-								<NcDateTimePickerNative :id="`end-${day.id}-${idx}`"
-									v-model="slot.end"
-									type="time"
-									:label="l10nEndPickerLabel?.(day.displayName)"
-									:hide-label="true"
-									class="end-date"
-									@change="onChangeSlots" />
-								<NcButton :key="`slot-${day.id}-${idx}-btn`"
-									variant="tertiary"
-									class="delete"
-									:aria-label="l10nDeleteSlot"
-									:title="l10nDeleteSlot"
-									@click="removeSlot(day, idx)">
-									<template #icon>
-										<IconClose :size="20" />
-									</template>
-								</NcButton>
-							</div>
-						</template>
+	<div class="availability">
+		<ul class="availability__days" :aria-label="l10nWeekDayListLabel">
+			<li v-for="day in internalSlots"
+				:key="`day-${day.id}`"
+				class="availability__day"
+				:class="{ 'availability__day--off': day.slots.length === 0 }">
+				<NcCheckboxRadioSwitch :model-value="day.slots.length > 0"
+					type="switch"
+					class="availability__toggle"
+					:disabled="loading"
+					@update:model-value="toggleDay(day, $event)">
+					{{ day.displayName }}
+				</NcCheckboxRadioSwitch>
+
+				<div class="availability__slots">
+					<div v-for="(slot, idx) in day.slots"
+						:key="`slot-${day.id}-${idx}`"
+						class="availability__slot">
+						<NcDateTimePickerNative :id="`start-${day.id}-${idx}`"
+							v-model="slot.start"
+							type="time"
+							:label="l10nStartPickerLabel?.(day.displayName)"
+							:hide-label="true"
+							class="availability__time"
+							@change="onChangeSlots" />
+						<span class="availability__to">
+							{{ l10nTo }}
+						</span>
+						<NcDateTimePickerNative :id="`end-${day.id}-${idx}`"
+							v-model="slot.end"
+							type="time"
+							:label="l10nEndPickerLabel?.(day.displayName)"
+							:hide-label="true"
+							class="availability__time"
+							@change="onChangeSlots" />
+						<NcButton variant="tertiary"
+							:aria-label="l10nDeleteSlot"
+							:title="l10nDeleteSlot"
+							@click="removeSlot(day, idx)">
+							<template #icon>
+								<IconDelete :size="20" />
+							</template>
+						</NcButton>
 					</div>
-					<span v-if="day.slots.length === 0"
-						class="empty-content">
+					<span v-if="day.slots.length === 0" class="availability__empty">
 						{{ l10nEmptyDay }}
 					</span>
 				</div>
-				<NcButton :key="`add-slot-${day.id}`"
-					variant="tertiary"
-					:disabled="loading"
-					class="add-another button"
-					:title="l10nAddSlot"
-					:aria-label="l10nAddSlot"
-					@click="addSlot(day)">
-					<template #icon>
-						<IconAdd :size="20" />
-					</template>
-				</NcButton>
+
+				<NcActions v-if="day.slots.length > 0"
+					class="availability__actions"
+					:aria-label="l10nDayActions(day.displayName)"
+					:disabled="loading">
+					<NcActionButton close-after-click @click="addSlot(day)">
+						<template #icon>
+							<IconAdd :size="20" />
+						</template>
+						{{ l10nAddSlot }}
+					</NcActionButton>
+					<NcActionSeparator />
+					<NcActionButton close-after-click @click="copySlots(day, weekdayIds)">
+						<template #icon>
+							<IconCopy :size="20" />
+						</template>
+						{{ l10nCopyToWeekdays }}
+					</NcActionButton>
+					<NcActionButton close-after-click @click="copySlots(day, allDayIds)">
+						<template #icon>
+							<IconCopy :size="20" />
+						</template>
+						{{ l10nCopyToAllDays }}
+					</NcActionButton>
+				</NcActions>
 			</li>
-		</template>
-	</ul>
+		</ul>
+	</div>
 </template>
 
 <script>
+import NcActionButton from '@nextcloud/vue/components/NcActionButton'
+import NcActions from '@nextcloud/vue/components/NcActions'
+import NcActionSeparator from '@nextcloud/vue/components/NcActionSeparator'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
 import IconAdd from 'vue-material-design-icons/Plus.vue'
-import IconClose from 'vue-material-design-icons/Close.vue'
+import IconCopy from 'vue-material-design-icons/ContentCopy.vue'
+import IconDelete from 'vue-material-design-icons/TrashCanOutline.vue'
 
 import { getFirstDay } from '@nextcloud/l10n'
 
 export default {
 	name: 'CalendarAvailability',
 	components: {
-		NcDateTimePickerNative,
+		NcActionButton,
+		NcActions,
+		NcActionSeparator,
 		NcButton,
+		NcCheckboxRadioSwitch,
+		NcDateTimePickerNative,
 		IconAdd,
-		IconClose,
+		IconCopy,
+		IconDelete,
 	},
 	props: {
 		slots: {
@@ -145,10 +172,25 @@ export default {
 			type: Function,
 			default: (dayName) => `Pick a end time for ${dayName}`,
 		},
+		l10nDayActions: {
+			type: Function,
+			default: (dayName) => `Actions for ${dayName}`,
+		},
+		l10nCopyToWeekdays: {
+			type: String,
+			default: 'Copy to weekdays',
+		},
+		l10nCopyToAllDays: {
+			type: String,
+			default: 'Copy to all days',
+		},
 	},
+	emits: ['update:slots'],
 	data() {
 		return {
 			internalSlots: this.slotsToInternalData(this.slots),
+			weekdayIds: ['MO', 'TU', 'WE', 'TH', 'FR'],
+			allDayIds: ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'],
 		}
 	},
 	watch: {
@@ -227,6 +269,26 @@ export default {
 
 			this.onChangeSlots()
 		},
+		toggleDay(day, enabled) {
+			if (enabled) {
+				this.addSlot(day)
+			} else {
+				day.slots.splice(0)
+				this.onChangeSlots()
+			}
+		},
+		copySlots(source, targetIds) {
+			this.internalSlots
+				.filter(day => day !== source && targetIds.includes(day.id))
+				.forEach(day => {
+					day.slots = source.slots.map(slot => ({
+						start: new Date(slot.start),
+						end: new Date(slot.end),
+					}))
+				})
+
+			this.onChangeSlots()
+		},
 		removeSlot(day, idx) {
 			day.slots.splice(idx, 1)
 
@@ -240,86 +302,101 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.week-day-container {
-	box-sizing: border-box;
+.availability {
+	container-type: inline-size;
+	width: 100%;
 	margin-bottom: calc(var(--default-grid-baseline) * 8);
-	max-width: 700px;
-	width: 100%;
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
 }
 
-.day-container {
-	display: flex;
-	width: 100%;
-	gap: calc(var(--default-grid-baseline) * 8);
-	padding: calc(var(--default-grid-baseline) * 2) 0;
+// One grid for the whole week, so the day name column fits the longest name
+.availability__days {
+	display: grid;
+	grid-template-columns: max-content 1fr auto;
+	column-gap: calc(var(--default-grid-baseline) * 4);
+}
+
+.availability__day {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	grid-template-areas: 'toggle slots actions';
+	// Everything lines up with the first slot, not the middle of the row
+	align-items: start;
+	row-gap: calc(var(--default-grid-baseline) * 2);
+	padding-block: calc(var(--default-grid-baseline) * 3);
 	border-bottom: 1px solid var(--color-border);
+}
+
+.availability__toggle {
+	grid-area: toggle;
+	// Line up with the time inputs, flush with the list edge
+	margin-block: calc(-1 * var(--default-grid-baseline));
+	font-weight: bold;
+
+	:deep(.checkbox-content) {
+		padding-inline-start: 0;
+	}
+}
+
+// nc-vue offsets the switch icon for multi-line labels, center it on the
+// day name instead (needs to beat its four class selector)
+.availability__day .availability__toggle :deep(.checkbox-content .checkbox-content__icon) {
+	margin-block: auto;
+}
+
+.availability__day--off .availability__toggle {
+	color: var(--color-text-maxcontrast);
+	font-weight: normal;
+}
+
+.availability__slots {
+	grid-area: slots;
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-
-	& > button {
-		align-self: center;
-	}
+	gap: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 4);
 }
 
-.label-weekday {
-	position: relative;
+.availability__slot {
 	display: flex;
-	align-items: flex-start;
-	min-width: calc(var(--default-grid-baseline) * 20);
-	width: calc(var(--default-grid-baseline) * 20);
-	margin-bottom: auto;
-
-	> span {
-		display: flex;
-		align-items: center;
-		height: var(--default-clickable-area);
-
-	}
-}
-
-.availability-slots {
-	width: 100%;
-	display: flex;
-	justify-content: flex-start;
-	white-space: nowrap;
-}
-
-.availability-slot-group {
-	display: flex;
-	flex-direction: column;
+	align-items: center;
 	gap: calc(var(--default-grid-baseline) * 2);
 }
 
-.availability-slot {
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	gap: calc(var(--default-grid-baseline) * 3);
-}
-
-.delete {
-	align-self: flex-end;
-}
-
-.add-another {
-	margin-top: auto;
-}
-
-.empty-content {
+.availability__to {
 	color: var(--color-text-maxcontrast);
-	display: inline-flex;
+}
+
+.availability__empty {
+	display: flex;
 	align-items: center;
-	margin-inline-start: calc(var(--default-grid-baseline) * 3);
+	min-height: var(--default-clickable-area);
+	color: var(--color-text-maxcontrast);
 }
 
-.time-zone {
-	padding: 32px 12px 12px 0;
+.availability__actions {
+	grid-area: actions;
 }
 
-.time-zone-text{
-	padding-left: calc(var(--default-grid-baseline) * 6);
-}
+// Narrow containers (sidebars, modals, mobile): slots go below the day name
+@container (max-width: 600px) {
+	.availability__days {
+		grid-template-columns: 1fr auto;
+	}
 
+	.availability__day {
+		grid-template-areas:
+			'toggle actions'
+			'slots slots';
+	}
+
+	// The switch already says the day is off
+	.availability__day--off {
+		grid-template-areas: 'toggle actions';
+
+		.availability__slots {
+			display: none;
+		}
+	}
+}
 </style>
