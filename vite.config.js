@@ -10,4 +10,15 @@ export default createLibConfig({
 }, {
 	libraryFormats: ['es'],
 	inlineCSS: true,
+	config: {
+		test: {
+			environment: 'happy-dom',
+			server: {
+				deps: {
+					// @nextcloud/vue imports its CSS, which Node cannot load
+					inline: [/@nextcloud\/vue/],
+				},
+			},
+		},
+	},
 })
