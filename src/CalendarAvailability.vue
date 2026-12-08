@@ -4,6 +4,16 @@
 -->
 <template>
 	<div class="availability">
+		<NcNoteCard v-if="isEmpty" class="availability__empty-week" type="info">
+			<p>{{ l10nEmptyWeek }}</p>
+			<NcButton :disabled="loading" @click="applyPreset">
+				{{ l10nApplyPreset }}
+			</NcButton>
+		</NcNoteCard>
+		<NcNoteCard v-else-if="weeklyMinutes > 0"
+			class="availability__total"
+			type="info"
+			:text="l10nWeeklyTotal(Math.floor(weeklyMinutes / 60), weeklyMinutes % 60, workingDays)" />
 		<ul class="availability__days" :aria-label="l10nWeekDayListLabel">
 			<li v-for="day in internalSlots"
 				:key="`day-${day.id}`"
@@ -88,11 +98,13 @@ import NcActionSeparator from '@nextcloud/vue/components/NcActionSeparator'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import IconAdd from 'vue-material-design-icons/Plus.vue'
 import IconCopy from 'vue-material-design-icons/ContentCopy.vue'
 import IconDelete from 'vue-material-design-icons/TrashCanOutline.vue'
 
 import { getFirstDay } from '@nextcloud/l10n'
+import { getWeeklyMinutes } from './utils/weeklyMinutes.js'
 
 export default {
 	name: 'CalendarAvailability',
@@ -103,6 +115,7 @@ export default {
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcDateTimePickerNative,
+		NcNoteCard,
 		IconAdd,
 		IconCopy,
 		IconDelete,
@@ -180,6 +193,22 @@ export default {
 			type: String,
 			default: 'Copy to weekdays',
 		},
+		l10nWeeklyTotal: {
+			type: Function,
+			default: (hours, minutes, days) => {
+				const duration = (hours === 1 ? '1 hour' : `${hours} hours`)
+					+ (minutes ? ` and ${minutes} minutes` : '')
+				return `You're available ${duration} over ${days === 1 ? '1 day' : `${days} days`}.`
+			},
+		},
+		l10nEmptyWeek: {
+			type: String,
+			default: 'You haven\'t set your working hours yet. Want to start from a usual week?',
+		},
+		l10nApplyPreset: {
+			type: String,
+			default: 'Monday to Friday, 08:00 to 12:00 and 13:00 to 17:00',
+		},
 		l10nCopyToAllDays: {
 			type: String,
 			default: 'Copy to all days',
@@ -192,6 +221,17 @@ export default {
 			weekdayIds: ['MO', 'TU', 'WE', 'TH', 'FR'],
 			allDayIds: ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'],
 		}
+	},
+	computed: {
+		isEmpty() {
+			return this.internalSlots.every(day => day.slots.length === 0)
+		},
+		weeklyMinutes() {
+			return getWeeklyMinutes(this.internalSlots)
+		},
+		workingDays() {
+			return this.internalSlots.filter(day => getWeeklyMinutes([day]) > 0).length
+		},
 	},
 	watch: {
 		slots() {
@@ -289,6 +329,23 @@ export default {
 
 			this.onChangeSlots()
 		},
+		applyPreset() {
+			const at = (hours) => {
+				const date = new Date()
+				date.setHours(hours, 0, 0, 0)
+				return date
+			}
+			this.internalSlots
+				.filter(day => this.weekdayIds.includes(day.id))
+				.forEach(day => {
+					day.slots = [
+						{ start: at(8), end: at(12) },
+						{ start: at(13), end: at(17) },
+					]
+				})
+
+			this.onChangeSlots()
+		},
 		removeSlot(day, idx) {
 			day.slots.splice(idx, 1)
 
@@ -306,6 +363,10 @@ export default {
 	container-type: inline-size;
 	width: 100%;
 	margin-bottom: calc(var(--default-grid-baseline) * 8);
+}
+
+.availability__empty-week p {
+	margin-block-end: calc(var(--default-grid-baseline) * 2);
 }
 
 // One grid for the whole week, so the day name column fits the longest name

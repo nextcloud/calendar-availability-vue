@@ -162,4 +162,22 @@ describe('CalendarAvailability', () => {
 		await dayRow(wrapper, 'MO').find('button[aria-label="Delete slot"]').trigger('click')
 		expect(lastEmitted(wrapper)).toMatchObject({ MO: [], TU: ['08:00-12:00'] })
 	})
+
+	it('shows the weekly total and follows changes', async () => {
+		const wrapper = mountWith({
+			MO: [{ start: at(8), end: at(12) }, { start: at(13, 30), end: at(17) }],
+			WE: [{ start: at(8), end: at(12) }],
+		})
+		expect(wrapper.find('.availability__total').text()).toBe('You\'re available 11 hours and 30 minutes over 2 days.')
+		await dayRow(wrapper, 'MO').find('input[type="checkbox"]').trigger('click')
+		expect(wrapper.find('.availability__total').text()).toBe('You\'re available 4 hours over 1 day.')
+	})
+
+	it('fills Monday to Friday with the preset on an empty week', async () => {
+		const wrapper = mountWith({})
+		await wrapper.find('.availability__empty-week button').trigger('click')
+		const week = ['08:00-12:00', '13:00-17:00']
+		expect(lastEmitted(wrapper)).toEqual({ MO: week, TU: week, WE: week, TH: week, FR: week, SA: [], SU: [] })
+		expect(wrapper.find('.availability__total').text()).toBe('You\'re available 40 hours over 5 days.')
+	})
 })
