@@ -362,6 +362,7 @@ export default {
 .availability {
 	container-type: inline-size;
 	width: 100%;
+	max-width: 700px;
 	margin-bottom: calc(var(--default-grid-baseline) * 8);
 }
 
