@@ -349,12 +349,13 @@ export default {
 	font-weight: normal;
 }
 
+// One slot per line, a day can have any number of them
 .availability__slots {
 	grid-area: slots;
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 4);
+	flex-direction: column;
+	align-items: flex-start;
+	gap: calc(var(--default-grid-baseline) * 2);
 }
 
 .availability__slot {
