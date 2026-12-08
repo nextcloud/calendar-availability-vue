@@ -452,6 +452,16 @@ export default {
 			'slots slots';
 	}
 
+	// Full width slots, so the delete buttons line up under the actions menu
+	.availability__slots {
+		align-items: stretch;
+	}
+
+	.availability__time {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
 	// The switch already says the day is off
 	.availability__day--off {
 		grid-template-areas: 'toggle actions';
