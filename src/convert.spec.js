@@ -72,6 +72,19 @@ describe('vavailabilityToSlots', () => {
 
 		expect(slots.WE).toEqual([])
 	})
+
+	it('skips a one-off AVAILABLE without a rule and keeps the weekly ones', () => {
+		const oneOff = `BEGIN:AVAILABLE
+DTSTART;TZID=Europe/Berlin:20260107T100000
+DTEND;TZID=Europe/Berlin:20260107T110000
+UID:once
+END:AVAILABLE
+END:VAVAILABILITY`
+		const { slots } = vavailabilityToSlots(vavailability.replace('END:VAVAILABILITY', oneOff))
+
+		expect(Object.values(slots).flat()).not.toContainEqual({ start: today(10), end: today(11) })
+		expect(slots.TU).toEqual([{ start: today(8), end: today(12) }])
+	})
 })
 
 describe('slotsToVavailability', () => {
