@@ -54,9 +54,9 @@ export function vavailabilityToSlots(vavailability) {
 		const end = new Date()
 		end.setHours(endIcalDate.hour, endIcalDate.minute, 0, 0)
 
-		if (rrule.getFirstValue().freq !== 'WEEKLY') {
+		if (rrule?.getFirstValue().freq !== 'WEEKLY') {
 			logger.warn('rrule not supported', {
-				rrule: rrule.toICALString(),
+				rrule: rrule?.toICALString(),
 			})
 			return
 		}
