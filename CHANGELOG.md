@@ -1,3 +1,28 @@
+# [3.1.0](https://github.com/nextcloud/calendar-availability-vue/compare/v3.0.0...v3.1.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* cap the list at 700px like the settings column ([488e24e](https://github.com/nextcloud/calendar-availability-vue/commit/488e24ec696116a9747654c82d0ba47df8e094bc))
+* **deps:** bump @nextcloud/logger from 3.0.2 to ^3.0.3 ([#449](https://github.com/nextcloud/calendar-availability-vue/issues/449)) ([06ee234](https://github.com/nextcloud/calendar-availability-vue/commit/06ee234c7db05f7b5f8c6c7e4c41e7cf9edae844))
+* **deps:** bump uuid from 12.0.0 to v13 ([39f45c2](https://github.com/nextcloud/calendar-availability-vue/commit/39f45c202b2e96aabf0926e224e4553d87d98294))
+* **deps:** bump uuid from 13.0.0 to v13.0.1 ([#478](https://github.com/nextcloud/calendar-availability-vue/issues/478)) ([5a6a135](https://github.com/nextcloud/calendar-availability-vue/commit/5a6a13534f93b051ddf7f1f6465f9f6fa1a57b4a))
+* **deps:** bump uuid from 13.0.1 to v14 ([d9547e5](https://github.com/nextcloud/calendar-availability-vue/commit/d9547e5fc11c2f37c8d300027c1a7ffe33556d0d))
+* **deps:** bump uuid from 14.0.2 to ^14.0.3 ([#526](https://github.com/nextcloud/calendar-availability-vue/issues/526)) ([42339fd](https://github.com/nextcloud/calendar-availability-vue/commit/42339fdb7145d71ea1a8c273b9c7172314467f6a))
+* **deps:** bump vite from 6.4.1 to v6.4.3 ([#470](https://github.com/nextcloud/calendar-availability-vue/issues/470)) ([6684a8a](https://github.com/nextcloud/calendar-availability-vue/commit/6684a8a59da85f57741f200a19e499c4e8bfac8d))
+* full width slots on narrow screens ([c5851d6](https://github.com/nextcloud/calendar-availability-vue/commit/c5851d617a078ecfefa23ffcd51febeaa6eb8e31))
+* one slot per line ([9cac954](https://github.com/nextcloud/calendar-availability-vue/commit/9cac9546a63e1dab583306db4f2632037d22e62b))
+* skip AVAILABLE blocks without a recurrence rule ([9b1e268](https://github.com/nextcloud/calendar-availability-vue/commit/9b1e26869d254b39b051d091681aaf4c6a2ad822))
+* update visuals of availability component ([44abe5d](https://github.com/nextcloud/calendar-availability-vue/commit/44abe5d981bb34b5c9c47bcf3bc9bf09ade20a89))
+
+
+### Features
+
+* compact day rows with a switch and an actions menu ([5afcf8a](https://github.com/nextcloud/calendar-availability-vue/commit/5afcf8a30ebc58de51ff777ce0243fe7c6a3ea7a))
+* show the weekly total and offer a preset for an empty week ([c2a0263](https://github.com/nextcloud/calendar-availability-vue/commit/c2a0263baed48a2faee91349296106c09ec5cbab))
+
+
+
 # [3.0.0](https://github.com/nextcloud/calendar-availability-vue/compare/v3.0.0-rc.1...v3.0.0) (2025-09-19)
 
 
