@@ -3,6 +3,10 @@
 name: Commit checks
 on: pull_request
 
+concurrency:
+  group: commits-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   conventional-commits:
     name: Conventional Commits
