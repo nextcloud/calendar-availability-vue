@@ -23,7 +23,7 @@ function minutesOfDay(date) {
 export function getWeeklyMinutes(days) {
 	return days.reduce((total, day) => {
 		const ranges = day.slots
-			.map(slot => [minutesOfDay(slot.start), minutesOfDay(slot.end)])
+			.map((slot) => [minutesOfDay(slot.start), minutesOfDay(slot.end)])
 			.filter(([start, end]) => end > start)
 			.sort((a, b) => a[0] - b[0])
 

@@ -96,7 +96,7 @@ describe('slotsToVavailability', () => {
 			{ day: 'MO', start: today(13), end: today(17) },
 		], 'Europe/Berlin')
 
-		const ranges = availableComponents(ics).map(comp => ({
+		const ranges = availableComponents(ics).map((comp) => ({
 			start: comp.getFirstPropertyValue('dtstart').toString(),
 			tzid: comp.getFirstProperty('dtstart').getParameter('tzid'),
 			end: comp.getFirstPropertyValue('dtend').toString(),

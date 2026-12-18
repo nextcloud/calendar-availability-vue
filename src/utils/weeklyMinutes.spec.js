@@ -21,7 +21,7 @@ function at(time) {
  */
 function day(...ranges) {
 	return {
-		slots: ranges.map(range => {
+		slots: ranges.map((range) => {
 			const [start, end] = range.split('-')
 			return { start: at(start), end: at(end) }
 		}),
